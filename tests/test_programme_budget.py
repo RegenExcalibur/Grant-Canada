@@ -2,8 +2,11 @@
 import json
 import subprocess
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from types import SimpleNamespace
-from civitas.programme_probe import bounded
+from unittest.mock import patch
+from civitas.programme_probe import bounded, main
 class ProbeBudgetTests(unittest.TestCase):
     def test_retry_timeout_only(self):
         results=iter([{"status":"FAILED","error_type":"TimeoutError"},{"status":"ACQUIRED_BYTES_ONLY"}])
@@ -24,3 +27,15 @@ class ProbeBudgetTests(unittest.TestCase):
     def test_budget(self):
         ticks=iter([0,51])
         self.assertEqual(bounded(None,lambda:next(ticks))["attempts"],[])
+    def test_unavailable_receipt_can_be_nonfatal_when_requested(self):
+        receipt={"attempts":[{"status":"FAILED","error_type":"TimeoutError"}],"status":"FAILED","publication":"HOLD"}
+        output=StringIO()
+        with patch("civitas.programme_probe.bounded",return_value=receipt),redirect_stdout(output):
+            self.assertEqual(main(["--allow-unavailable"]),0)
+        self.assertEqual(json.loads(output.getvalue()),receipt)
+    def test_unavailable_receipt_is_fatal_by_default(self):
+        receipt={"attempts":[{"status":"FAILED","error_type":"TimeoutError"}],"status":"FAILED","publication":"HOLD"}
+        output=StringIO()
+        with patch("civitas.programme_probe.bounded",return_value=receipt),redirect_stdout(output):
+            self.assertEqual(main([]),1)
+        self.assertEqual(json.loads(output.getvalue()),receipt)

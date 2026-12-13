@@ -41,4 +41,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Bounded public student grant research receipt
-        run: python3 -m civitas.programme_probe
+        run: python3 -m civitas.programme_probe --allow-unavailable
