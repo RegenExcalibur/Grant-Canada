@@ -64,7 +64,7 @@ def inspect_workbook(raw):
             raise ValueError("not an XLSX container")
     return hashlib.sha256(raw).hexdigest()
 
-def probe():
+def probe(inspector=None):
     receipt = {"source": "ISED-BBF-2025-07", "url": URL,
                "utc": datetime.now(timezone.utc).isoformat(),
                "classification": "historical_public_dataset",
@@ -86,6 +86,8 @@ def probe():
                 raise ValueError("response exceeds byte budget")
             receipt.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
             inspect_workbook(raw)
+            if inspector is not None:
+                receipt["inspection"] = inspector(raw)
             receipt["status"] = "ACQUIRED_CONTAINER_CHECKED"
     except RedirectReviewRequired as exc:
         receipt.update(error_type=type(exc).__name__, http_status=exc.status, redirect_target=exc.target)

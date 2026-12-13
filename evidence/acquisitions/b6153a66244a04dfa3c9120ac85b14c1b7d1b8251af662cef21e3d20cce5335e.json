@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "source": "ISED-BBF-2025-07",
+  "publisher": "Innovation, Science and Economic Development Canada",
+  "classification": "historical_public_dataset",
+  "licence": "Open Government Licence - Canada",
+  "source_url": "https://open.canada.ca/data/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1/resource/d07f854d-1cac-4f18-b4f4-5b3c4c7ffa21/download/ic_programs_and_services__ic_programmes_et_services_2025_07.xlsx",
+  "utc": "2026-12-13T01:13:57.106619+00:00",
+  "bytes": 458696,
+  "sha256": "b6153a66244a04dfa3c9120ac85b14c1b7d1b8251af662cef21e3d20cce5335e",
+  "content_id": "sha256:b6153a66244a04dfa3c9120ac85b14c1b7d1b8251af662cef21e3d20cce5335e",
+  "http_status": 200,
+  "last_modified": "Thu, 17 Jul 2025 16:02:04 GMT",
+  "etag": "\"0x8DDC54B4650AE47\"",
+  "workflow_run": 49049956655,
+  "job": 150876387379,
+  "pr_head": "05ac1571cf2e75afb3d83fced4adf7071152f151",
+  "status": "ACQUIRED_CONTAINER_CHECKED",
+  "publication": "HOLD",
+  "raw_persistence": false
+}
