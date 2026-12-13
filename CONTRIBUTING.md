@@ -1,0 +1,2 @@
+# Contributing
+Read AGENTS.md, ROADMAP.md and SECURITY.md. Open a focused branch and PR with issue, requirements, source provenance, tests, risk and cost impact. Use synthetic fixtures only. Disclose third-party licenses and AI assistance; contributions must be authorized under Apache-2.0. Do not self-certify review or commit credentials. Respect accessibility, bilingual design and constructive collaboration.

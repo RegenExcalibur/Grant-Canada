@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "status": "directory_only",
+  "note": "Search-verified official links; content bytes, rights, API contracts, individual programme rules and current deadlines not acquired or verified. No automated ingestion authorized.",
+  "sources": [
+    {
+      "id": "FED-BENEFITS",
+      "jurisdiction": "federal",
+      "url": "https://www.canada.ca/en/services/benefits/finder.html",
+      "title": "Federal Benefits Finder",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    },
+    {
+      "id": "FED-BUSINESS",
+      "jurisdiction": "federal",
+      "url": "https://www.canada.ca/en/services/business/start/support-financing.html",
+      "title": "Business support and financing",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    },
+    {
+      "id": "FED-DATA",
+      "jurisdiction": "federal",
+      "url": "https://open.canada.ca/data/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1",
+      "title": "Business Benefits Finder dataset; historical snapshots, verify currency and terms",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    },
+    {
+      "id": "AB-STUDENT",
+      "jurisdiction": "provincial",
+      "url": "https://studentaid.alberta.ca/policy/student-aid-policy-manual/eligibility-for-student-loans-and-grants/alberta-student-grants/",
+      "title": "Alberta student grants policy",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    },
+    {
+      "id": "EDM-GRANTS",
+      "jurisdiction": "municipal",
+      "url": "https://www.edmonton.ca/programs_services/funding-grants",
+      "title": "Edmonton grants and funding",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    },
+    {
+      "id": "EDM-BUSINESS",
+      "jurisdiction": "municipal",
+      "url": "https://www.edmonton.ca/business_economy/business_resources/grant-funding-finder",
+      "title": "Edmonton business funding finder",
+      "level": "L0",
+      "acquisition": "NOT_RUN"
+    }
+  ]
+}
