@@ -1,6 +1,6 @@
 # Canonical roadmap — REX-CIVITAS-Ω-001
 
-Status at Genesis proposal, 2026-12-12 (local date). No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
+Status at EMPIRICA II implementation candidate, 2026-12-12 (local date). No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
 
 | ID | Phase | Exit gate | State |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Status at Genesis proposal, 2026-12-12 (local date). No phase is verified comple
 | 05 | UX/UI and accessibility engineering | Bilingual tested prototypes, accessible journeys | PARTIAL |
 | 06 | Development environment and CI/CD | Reproducible tests and exact-head CI receipt | PARTIAL |
 | 07 | Government programme discovery engine | Source-linked catalogue, search, deduplication | PARTIAL |
-| 08 | Authentic source synchronization | Approved acquisition, immutable receipts, staleness and quarantine | PENDING |
+| 08 | Authentic source synchronization | Approved acquisition, immutable receipts, staleness and quarantine | PARTIAL |
 | 09 | Identity and residency verification | Authorized federation, minimized attributes, threat review | HOLD |
 | 10 | Deterministic eligibility intelligence | Validated rules, tri-state outcomes, boundary and exception tests | PARTIAL |
 | 11 | Application preparation and submission | Official handoff; direct submission only under agreement | HOLD |
@@ -29,4 +29,4 @@ Status at Genesis proposal, 2026-12-12 (local date). No phase is verified comple
 | 22 | Production commissioning | All critical gates passed, accountable owner sign-off | HOLD |
 | 23 | Continuous evolution and maintenance | Funded ownership, monitoring, incident and change controls | PENDING |
 
-Next: verify Genesis PR, tests, license and repository safeguards; acquire one rights-cleared public source with receipts, no personal data. Exit to pilot only with independent review and written agency authorization. Production requires all applicable critical gates and accountable operational ownership.
+Next: verify EMPIRICA candidate exact-head CI and bounded historical source probe; review source schema and rights; preserve independent review and main protection gates. No live applicant data. Exit to pilot only with independent review and written agency authorization. Production requires all applicable critical gates and accountable operational ownership.
