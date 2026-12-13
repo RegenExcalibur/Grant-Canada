@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Single public research request; receipt only, no raw HTML redistribution."""
+import argparse
 import hashlib
 import json
 import urllib.request
@@ -47,7 +48,16 @@ def bounded(run=subprocess.run,clock=time.monotonic):
         attempts.append(result)
         if result.get("status")=="ACQUIRED_BYTES_ONLY" or result.get("error_type") not in {"TimeoutError","ProcessDeadline"}: break
     return {"attempts":attempts,"status":attempts[-1]["status"] if attempts else "FAILED","publication":"HOLD"}
-if __name__=="__main__":
-    r=probe() if sys.argv[1:]==["--once"] else bounded()
+
+def main(argv=None):
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--once",action="store_true")
+    parser.add_argument("--allow-unavailable",action="store_true",
+                        help="exit successfully when the source cannot be acquired; keep the receipt status unchanged")
+    args=parser.parse_args(argv)
+    r=probe() if args.once else bounded()
     print(json.dumps(r,sort_keys=True))
-    raise SystemExit(0 if r["status"]=="ACQUIRED_BYTES_ONLY" else 1)
+    return 0 if r["status"]=="ACQUIRED_BYTES_ONLY" or args.allow_unavailable else 1
+
+if __name__=="__main__":
+    raise SystemExit(main())
