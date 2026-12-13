@@ -3,6 +3,10 @@
 import hashlib
 import json
 import urllib.request
+import urllib.error
+import subprocess
+import sys
+import time
 from datetime import datetime, timezone
 from .acquisition import RejectRedirect
 
@@ -18,8 +22,32 @@ def probe():
             raw=response.read(LIMIT+1)
             if not raw or len(raw)>LIMIT: raise ValueError("byte budget")
             r.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),status="ACQUIRED_BYTES_ONLY")
+    except urllib.error.HTTPError as e:
+        r.update(error_type="HTTPError",http_status=e.code)
+    except urllib.error.URLError as e:
+        r["error_type"]=type(e.reason).__name__
     except Exception as e:
         r["error_type"]=type(e).__name__
     return r
+
+def bounded(run=subprocess.run,clock=time.monotonic):
+    """Two attempts maximum; outer child-process deadline includes DNS/read.
+    Retry timeout only, not HTTP errors, redirects or certificate failures."""
+    start=clock(); attempts=[]
+    for _ in range(2):
+        remaining=50-(clock()-start)
+        if remaining<=0: break
+        try:
+            p=run([sys.executable,"-m","civitas.programme_probe","--once"],capture_output=True,text=True,timeout=min(23,remaining),check=False)
+            result=json.loads(p.stdout)
+        except subprocess.TimeoutExpired:
+            result={"source_url":URL,"status":"FAILED","error_type":"ProcessDeadline","publication":"HOLD","utc":datetime.now(timezone.utc).isoformat()}
+        except (ValueError,OSError):
+            result={"source_url":URL,"status":"FAILED","error_type":"ChildFailure","publication":"HOLD"}
+        attempts.append(result)
+        if result.get("status")=="ACQUIRED_BYTES_ONLY" or result.get("error_type") not in {"TimeoutError","ProcessDeadline"}: break
+    return {"attempts":attempts,"status":attempts[-1]["status"] if attempts else "FAILED","publication":"HOLD"}
 if __name__=="__main__":
-    r=probe();print(json.dumps(r,sort_keys=True));raise SystemExit(0 if r["status"]=="ACQUIRED_BYTES_ONLY" else 1)
+    r=probe() if sys.argv[1:]==["--once"] else bounded()
+    print(json.dumps(r,sort_keys=True))
+    raise SystemExit(0 if r["status"]=="ACQUIRED_BYTES_ONLY" else 1)
