@@ -31,3 +31,14 @@ jobs:
           persist-credentials: false
       - name: Bounded historical ISED source profile
         run: python3 -m civitas.workbook
+
+  programme_research:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Bounded public student grant research receipt
+        run: python3 -m civitas.programme_probe
