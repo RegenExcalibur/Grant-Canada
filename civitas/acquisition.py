@@ -23,6 +23,33 @@ class RejectRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise RedirectReviewRequired(code, newurl)
 
+BLOB_HOST = "opencanada.blob.core.windows.net"
+BLOB_PATH = "/opengovprod/resources/d07f854d-1cac-4f18-b4f4-5b3c4c7ffa21/ic_programs_and_services__ic_programmes_et_services_2025_07.xlsx"
+
+def approved_blob(target):
+    try:
+        parsed = urlsplit(target)
+        return (parsed.scheme == "https" and parsed.netloc == BLOB_HOST
+                and parsed.path == BLOB_PATH and not parsed.fragment
+                and not any(ord(ch) < 33 or ord(ch) == 127 for ch in target)
+                and len(target) <= 8192)
+    except (TypeError, ValueError):
+        return False
+
+class ResourceRedirect(RejectRedirect):
+    """Allow exactly one observed resource redirect; never forward headers."""
+    def __init__(self):
+        self.followed = False
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if (self.followed or req.full_url != URL or req.get_method() != "GET"
+                or code != 302 or not approved_blob(newurl)):
+            raise RedirectReviewRequired(code, newurl)
+        self.followed = True
+        return urllib.request.Request(newurl, headers={
+            "User-Agent": "RegenExcalibur-CIVITAS-research/0.1",
+            "Accept-Encoding": "identity"}, method="GET")
+
 def inspect_workbook(raw):
     if not raw or len(raw) > LIMIT:
         raise ValueError("invalid byte length")
@@ -45,11 +72,14 @@ def probe():
                "status": "FAILED", "publication": "HOLD"}
     try:
         req = urllib.request.Request(URL, headers={"User-Agent": "RegenExcalibur-CIVITAS-research/0.1", "Accept-Encoding": "identity"})
-        with urllib.request.build_opener(RejectRedirect()).open(req, timeout=15) as response:
-            receipt.update(http_status=response.status, final_url=response.geturl(),
+        handler = ResourceRedirect()
+        with urllib.request.build_opener(handler).open(req, timeout=15) as response:
+            final = response.geturl()
+            locator = urlsplit(final)
+            receipt.update(http_status=response.status, final_url=f"{locator.scheme}://{locator.netloc}{locator.path}", redirect_followed=handler.followed,
                            content_type=response.headers.get("Content-Type"),
                            etag=response.headers.get("ETag"), last_modified=response.headers.get("Last-Modified"))
-            if response.status != 200 or response.geturl() != URL:
+            if response.status != 200 or not (final == URL or (handler.followed and approved_blob(final))):
                 raise ValueError("unexpected response")
             raw = response.read(LIMIT + 1)
             if len(raw) > LIMIT:
