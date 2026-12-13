@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "source": "ISED-BBF-2025-07",
+  "source_sha256": "b6153a66244a04dfa3c9120ac85b14c1b7d1b8251af662cef21e3d20cce5335e",
+  "bytes": 458696,
+  "utc": "2026-12-13T01:21:17.174178+00:00",
+  "workflow_run": 49050609731,
+  "acquisition_job": 150878533334,
+  "validation_job": 150878533113,
+  "pr_head": "2d861acb7a091bf98ac425bd5fea7d3066653fb6",
+  "tests_passed": 32,
+  "canonical_batch_sha256": "16e0f5ff332a208c6bf5a7ac5d49278856cbcad2edb1811970174da7dd5b5a84",
+  "input_rows": 1617,
+  "unique_candidates": 1617,
+  "duplicate_normalized_rows": 0,
+  "quarantined_candidates": 1,
+  "missing_organization_url_en": 295,
+  "missing_organization_url_fr": 707,
+  "current_verified_programmes": 0,
+  "publication": "HOLD"
+}
