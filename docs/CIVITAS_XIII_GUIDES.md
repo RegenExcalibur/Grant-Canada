@@ -1,0 +1,18 @@
+# CIVITAS XIII — Funding information inside the app
+REX-CIVITAS-Ω-001 · RegenExcalibur · Justice Gray Maciocha (1JGM)
+
+## Scope
+All seven pilot cards now open an offline guide with what it offers, who should look at it, how to start, and what to confirm. Closing it preserves browsing context. The separately labelled official-source link is optional and does not fire when a guide opens. No iframe, website mirror, in-app application form, analytics, cloud translation or eligibility adjudication was added.
+
+Guides are independent English/French summaries of public facts, not copied pages or a government publication. Other interface languages can still open every guide and are told that its body defaults to English or that French is selectable. These guides do not expand the verified current-programme catalogue or turn leads into open applications.
+
+## Sources and editorial treatment
+Checked 2026-12-13. Card links are the original approved URLs in the pinned catalogue.
+- [Canada Student Grant, EN](https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/full-time.html), [FR](https://www.canada.ca/fr/services/prestations/education/aide-etudiants/bourses-prets/temps-plein.html), and [Alberta policy](https://studentaid.alberta.ca/policy/student-aid-policy-manual/eligibility-for-student-loans-and-grants/types-of-funding/): the seven published threshold pairs are a dated factual reference. The $4,200/$525 maximum and threshold display are bounded to the reviewed 2026–27 period; no computation or decision for applicants. See [s. 40.02(2.1)](https://laws-lois.justice.gc.ca/eng/regulations/SOR-95-329/FullText.html) for the formula rather than inferring an equality rule from the plain-language summary.
+- [Alberta loans and grants](https://studentaid.alberta.ca/student-aid-funding-guide/loans-and-grants-funding-guide/), [Alberta scholarships](https://studentaid.alberta.ca/scholarships/), [federal scholarships](https://www.canada.ca/en/services/benefits/education/student-aid/scholarships.html) and [ISED business support](https://ised-isde.canada.ca/site/ised/en/supports-for-business) are resources and directories. Never infer open intake or a single deadline from directory membership.
+- [Edmonton business funding](https://www.edmonton.ca/business_economy/business_resources/small-business-funding-initiatives-programs), cross-checked with the [City grants index](https://www.edmonton.ca/programs_services/funding-grants), supports local examples. Do not imply that a third-party finder is the City or every item is a grant.
+- The [older Northwest Territories student aid page](https://www.ece.gov.nt.ca/en/services/student-financial-assistance) flags that it is no longer updated and directs visitors to GNWT.ca. Its programme category is summarized; its amounts, forms and deadlines are not repeated as current.
+- [Canada.ca terms](https://www.canada.ca/en/transparency/terms.html) and the exact provider terms require project review before reproducing larger extracts, media or any third-party material. Apache-2.0 is the code licence, not an umbrella for factual-source rights.
+
+## Reproduce and finish
+Run `npm test` and `npm run export:web` from mobile/, then the Chromium browser smoke test. Test guide expansion without navigation, keyboard activation, optional links, English/French content and the labelled fallback. Verify expired figures disappear and preserve the previous date/edition in evidence, not as a live award. Next: set named editorial ownership and source review cadence, qualify the native reading experience, translate guide bodies with fluent review, then expand programmes rather than copying whole public sites. No official authority or store release.
