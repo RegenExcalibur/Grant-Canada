@@ -1,0 +1,52 @@
+{
+  "source": "ISED-BBF-2025-07",
+  "sha256": "b6153a66244a04dfa3c9120ac85b14c1b7d1b8251af662cef21e3d20cce5335e",
+  "utc": "2026-12-13T01:20:11.973675+00:00",
+  "bytes": 458696,
+  "http_status": 200,
+  "workflow_run": 49050513976,
+  "job": 150878228576,
+  "pr_head": "15df20d7ef65f22be08de6ae7150e4b29c4ee257",
+  "classification": "historical_schema_candidate",
+  "publication": "HOLD",
+  "shared_string_count": 11798,
+  "sheets": [
+    {
+      "sheet": "IC_Programs_and_Services",
+      "header_row_candidate": 1,
+      "headers": [
+        "Title  - English",
+        "Title - French",
+        "Short Description - English",
+        "Short Description - French",
+        "Long Description - English",
+        "Long Description - French",
+        "Organization - English",
+        "Organization - French",
+        "Organization URL - English",
+        "Organization URL - French"
+      ],
+      "nonempty_rows": 1618,
+      "record_rows": 1617,
+      "missing_by_column": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        294,
+        706
+      ],
+      "duplicate_headers": 0,
+      "blank_headers": 0,
+      "duplicate_typed_rows": 0,
+      "cell_types": {
+        "n": 1000,
+        "s": 15170
+      }
+    }
+  ]
+}
