@@ -1,6 +1,6 @@
 # Canonical roadmap — REX-CIVITAS-Ω-001
 
-Status at EMPIRICA II implementation candidate, 2026-12-12 (local date). No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
+Status at CIVITAS X implementation candidate, 2026-12-12 (local date). No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
 
 | ID | Phase | Exit gate | State |
 |---|---|---|---|
