@@ -21,5 +21,13 @@ jobs:
           python3 --version
           python3 -m unittest discover -s tests -v
           python3 scripts/check_genesis.py
+  acquisition:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
       - name: Bounded historical ISED source probe
         run: python3 -m civitas.acquisition

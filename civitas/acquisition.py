@@ -4,15 +4,24 @@ import hashlib
 import io
 import json
 import urllib.request
+from urllib.parse import urlsplit
 import zipfile
 from datetime import datetime, timezone
 
 URL = "https://open.canada.ca/data/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1/resource/d07f854d-1cac-4f18-b4f4-5b3c4c7ffa21/download/ic_programs_and_services__ic_programmes_et_services_2025_07.xlsx"
 LIMIT = 16 * 1024 * 1024
 MAX_EXPANDED = 64 * 1024 * 1024
+class RedirectReviewRequired(ValueError):
+    def __init__(self, code, target):
+        super().__init__("redirect requires explicit review")
+        parsed = urlsplit(target)
+        self.status = code
+        self.target = {"scheme": parsed.scheme, "host": parsed.hostname,
+                       "path": parsed.path[:1024], "query_present": bool(parsed.query)}
+
 class RejectRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ValueError("redirect requires explicit review")
+        raise RedirectReviewRequired(code, newurl)
 
 def inspect_workbook(raw):
     if not raw or len(raw) > LIMIT:
@@ -48,6 +57,8 @@ def probe():
             receipt.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
             inspect_workbook(raw)
             receipt["status"] = "ACQUIRED_CONTAINER_CHECKED"
+    except RedirectReviewRequired as exc:
+        receipt.update(error_type=type(exc).__name__, http_status=exc.status, redirect_target=exc.target)
     except Exception as exc:
         receipt["error_type"] = type(exc).__name__
     return receipt
