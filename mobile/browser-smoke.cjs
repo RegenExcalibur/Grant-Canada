@@ -42,6 +42,21 @@ async function run() {
     await p.getByRole('button',{name:'Municipal',exact:true}).click();
     await p.getByText('Sources · 1',{exact:true}).waitFor();
     await p.getByRole('heading',{name:'Edmonton business funding directory'}).waitFor();
+    const localAddress=p.url();
+    await p.getByRole('button',{name:'Read funding guide : Edmonton business funding directory'}).click();
+    await p.getByText('What it offers',{exact:true}).waitFor();
+    await p.getByText(/The City of Edmonton lists local support/).waitFor();
+    await p.getByRole('link',{name:'Open official source : Edmonton business funding directory'}).waitFor();
+    assert.equal(p.url(),localAddress);
+    assert.deepEqual(forbidden,[]);
+    if(process.env.GUIDE_SCREENSHOT) {
+      const heading=p.getByRole('heading',{name:'Edmonton business funding directory'});
+      await heading.scrollIntoViewIfNeeded();
+      await p.screenshot({path:process.env.GUIDE_SCREENSHOT});
+    }
+    await p.getByRole('button',{name:'Close funding guide : Edmonton business funding directory'}).click();
+    await p.getByText('What it offers',{exact:true}).waitFor({state:'hidden'});
+    console.log('PASS: in-app funding guide opens and closes with no network or navigation; official source stays optional.');
     await p.getByRole('button',{name:'Switch to French'}).click();
     await p.getByRole('heading',{name:'Trouvez par où commencer'}).waitFor();
     assert.equal(await p.locator('html').getAttribute('lang'),'fr');

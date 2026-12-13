@@ -7,6 +7,7 @@ const {createDiscovery, scopes, categories} = require('./discovery.cjs');
 // No service, telemetry, applicant profile or government API is reachable from this screen.
 export const discovery = createDiscovery(undefined, url => Linking.openURL(url));
 
+const {guideFor} = require('./guides.cjs');
 const {localeDefinitions, resolveLocale, googleTranslateUrl} = require('./locales.cjs');
 
 function Choice({label, selected, change, languageTag}) {
@@ -16,12 +17,40 @@ function Choice({label, selected, change, languageTag}) {
   </Pressable>;
 }
 
+function GuideBody({guide}) {
+  const languageTag = guide.language === 'fr' ? 'fr-CA' : 'en-CA';
+  const currency = new Intl.NumberFormat(languageTag, {maximumFractionDigits:0});
+  const g = guide.figures;
+  return <View style={s.guide}>
+    {guide.fallback && <Text style={s.hint}>{guide.fallback}</Text>}
+    <View accessibilityLanguage={languageTag} style={{direction:'ltr'}}>
+      <Text accessibilityRole="header" style={s.label}>{guide.title}</Text>
+      <Text style={s.hint}>{guide.nonOfficial}</Text>
+      {guide.sections.map(section=><View key={section.key} style={s.guideSection}>
+        <Text accessibilityRole="header" style={s.label}>{section.title}</Text>
+        <Text style={s.guideText}>{section.body}</Text>
+      </View>)}
+      {g && <View style={s.guideSection}>
+        <Text accessibilityRole="header" style={s.label}>{g.year}</Text>
+        <Text style={s.guideText}>{g.cap}</Text>
+        <Text style={s.hint}>{g.table}</Text>
+        {g.rows.map(([family,max,cutoff])=><Text key={family} style={s.incomeRow}>
+          {g.family} {family}{family===7?'+':''} · {g.max}: {currency.format(max)} · {g.cutoff}: {currency.format(cutoff)}
+        </Text>)}
+      </View>}
+      {guide.expired&&<Text style={s.hint}>{guide.expired}</Text>}
+      <Text style={s.hint}>{guide.dateLabel} {guide.checkedOn}</Text>
+    </View>
+  </View>;
+}
+
 function FundingScreen({service = discovery}) {
   const [language, setLanguage] = useState('en');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [scope, setScope] = useState('all');
   const [failure, setFailure] = useState('');
+  const [expandedGuide, setExpandedGuide] = useState('');
   const [showLanguages, setShowLanguages] = useState(false);
   const locale = resolveLocale(language);
   const t = locale.copy;
@@ -33,7 +62,7 @@ function FundingScreen({service = discovery}) {
     }
   }, [locale]);
   const rows = service.find({language:locale.sourceLanguage, query, category, scope, localizedLabels:locale.labels});
-  const reset = () => {setQuery(''); setCategory('all'); setScope('all'); setFailure('');};
+  const reset = () => {setQuery(''); setCategory('all'); setScope('all'); setFailure(''); setExpandedGuide('');};
   return <SafeAreaView style={s.safe}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
       <View style={s.container} accessibilityLanguage={locale.languageTag}>
@@ -96,10 +125,19 @@ function FundingScreen({service = discovery}) {
           {rows.map(record => {
             const source = service.source(record.id, locale.sourceLanguage);
             const title = locale.labels[record.id] ?? record.label[locale.sourceLanguage];
+            const guide = guideFor(record.id, language);
+            const expanded = record.id === expandedGuide;
             return <View key={record.id} style={s.card}>
               <Text style={s.cardLabel}>{t.tag}  ·  {t[record.scope]}</Text>
               <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text>
               <Text style={s.hint}>{record.publisher}  ·  {t.reviewed} {record.reviewedOn}</Text>
+              {guide && <Pressable accessibilityRole="button" accessibilityState={{expanded}}
+                accessibilityLabel={(expanded?guide.close:guide.open) + ' : ' + title}
+                onPress={()=>setExpandedGuide(expanded?'':record.id)}
+                style={({focused})=>[s.language,s.reset,focused&&s.focus]}>
+                <Text style={s.languageText}>{expanded?guide.close:guide.open} {expanded?'−':'+'}</Text>
+              </Pressable>}
+              {guide && expanded && <GuideBody guide={guide}/>}
               {language !== 'en' && source?.language === 'en' && <Text style={s.hint}>{t.enOnly}</Text>}
               <Pressable accessibilityRole="link" accessibilityLabel={t.external + ' : ' + title}
                 onPress={async () => {setFailure(''); if (!await service.open(record.id, locale.sourceLanguage)) setFailure(record.id);}}
@@ -146,6 +184,10 @@ const s = StyleSheet.create({
   selected:{backgroundColor:action,borderColor:action},selectedText:{color:'#fff'},
   pressed:{opacity:.85},focus:{borderColor:'#8a2c52',borderWidth:3},
   reset:{paddingHorizontal:0},
+  guide:{backgroundColor:'#f4f6fa',padding:12,borderRadius:8},
+  guideSection:{marginTop:10,marginBottom:4,gap:4},
+  guideText:{fontSize:16,lineHeight:24,color:ink},
+  incomeRow:{fontSize:14,lineHeight:21,color:ink,paddingTop:6},
   languagePanel:{backgroundColor:'#ffffff',borderRadius:10,padding:12,gap:8,marginBottom:12},
   rtlInput:{textAlign:'right',writingDirection:'rtl'},
   results:{gap:10},resultTitle:{fontSize:24,fontWeight:'800',color:ink},

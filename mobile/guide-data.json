@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-13",
+  "guides": {
+    "federal": {
+      "type": "program",
+      "en": [
+        "A federal grant that helps eligible full-time students cover post-secondary study costs. Maximum amounts depend on the school year.",
+        "The official assessment considers financial need, previous-year family income, and full-time enrolment in a qualifying program at a designated school. Most private for-profit schools are restricted, with some program exceptions. Quebec, Nunavut and the Northwest Territories operate their own student aid programs.",
+        "Apply for student aid through your province or territory. If this grant is available where you apply, it is assessed as part of that application; there is no separate federal grant form here.",
+        "Check the date for your study period with your student aid office. Published maximums are not a prediction of your award."
+      ],
+      "fr": [
+        "Cette bourse fédérale aide les étudiants à temps plein admissibles à couvrir leurs frais d’études postsecondaires. Les montants maximaux varient selon l’année scolaire.",
+        "L’évaluation officielle tient compte des besoins financiers, du revenu familial de l’année précédente et de l’inscription à temps plein à un programme admissible dans un établissement désigné. La plupart des établissements privés à but lucratif sont visés par des restrictions, sauf certaines exceptions. Le Québec, le Nunavut et les Territoires du Nord-Ouest ont leurs propres programmes d’aide.",
+        "Présentez une demande à votre province ou territoire. Si la bourse y est offerte, elle sera évaluée dans le cadre de cette demande. Aucun formulaire fédéral distinct n’est disponible ici.",
+        "Confirmez la date limite qui correspond à votre période d’études. Les montants publiés ne prédisent pas votre bourse."
+      ],
+      "currentPeriod": {
+        "from": "2026-08-01",
+        "until": "2027-07-31",
+        "incomeRows": [[1,38474,69987],[2,54412,98017],[3,66641,117317],[4,76952,129769],[5,86033,141180],[6,94245,151937],[7,101797,161321]]
+      }
+    },
+    "alberta-aid": {
+      "type": "directory",
+      "en": [
+        "Alberta Student Aid explains post-secondary loans and grants. A single full-time application can trigger both provincial and federal assessments, which use different calculations.",
+        "Start with your study load, program and province of residence. Use the guide for part-time or full-time study as applicable. A grant and a repayable loan are different kinds of support.",
+        "Review the funding guide before applying. Have school and study-period information ready, and complete the official application through Alberta Student Aid.",
+        "Read the guide for the correct academic year and confirm deadlines with Alberta Student Aid. The guide is not itself a single grant."
+      ],
+      "fr": [
+        "Le guide de l’Alberta présente les prêts et les bourses d’études postsecondaires. Une demande pour des études à temps plein peut déclencher les évaluations provinciale et fédérale, qui reposent sur des calculs différents.",
+        "Commencez par votre régime d’études, votre programme et votre province de résidence. Consultez le guide pour les études à temps partiel ou à temps plein. Une bourse et un prêt remboursable sont deux types d’aide différents.",
+        "Consultez le guide avant de faire une demande. Préparez les renseignements sur votre établissement et votre période d’études, puis utilisez la demande officielle de l’Alberta.",
+        "Consultez le guide de la bonne année scolaire et confirmez les dates limites. Le guide n’est pas une bourse en soi."
+      ]
+    },
+    "alberta-scholarships": {
+      "type": "directory",
+      "en": [
+        "Alberta’s directory brings together post-secondary scholarships and awards, including the Alexander Rutherford and Jason Lang scholarships.",
+        "Some awards are tied to academic results, study level or a particular institution. Check whether you apply directly or through your school.",
+        "Choose an award first. Prepare the transcript or supporting material its rules call for. Ask your school’s awards office about institution-administered awards.",
+        "Amounts and deadlines are award-specific. A named award in the directory is not proof it is taking applications today."
+      ],
+      "fr": [
+        "Le répertoire de l’Alberta rassemble des bourses et des prix d’études postsecondaires, dont les bourses Alexander Rutherford et Jason Lang.",
+        "Certains prix dépendent des résultats scolaires, du niveau d’études ou de l’établissement. Vérifiez si vous devez passer par votre établissement ou faire la demande directement.",
+        "Choisissez d’abord une bourse. Préparez le relevé de notes ou les pièces demandées. Pour une bourse gérée par votre établissement, renseignez-vous auprès de son bureau des bourses.",
+        "Les montants et les dates limites varient. La présence d’une bourse dans le répertoire ne confirme pas qu’un concours est ouvert."
+      ]
+    },
+    "federal-scholarships": {
+      "type": "directory",
+      "en": [
+        "A federal directory for finding study and research awards. It covers examples at undergraduate, graduate and postdoctoral levels and includes international study resources.",
+        "Look for a match by study level, subject, destination and applicant rules. Citizenship and enrolment requirements vary by award.",
+        "Find the organization that administers the award. Check its current call and confirm whether your institution must nominate you.",
+        "Some listings may be renamed, inactive or replaced. Confirm the current deadline and award amount with the administrator."
+      ],
+      "fr": [
+        "Un répertoire fédéral de bourses d’études et de recherche. Il présente des exemples aux premier, deuxième et troisième cycles et au niveau postdoctoral, ainsi que des ressources pour les études à l’international.",
+        "Cherchez selon votre niveau, votre discipline, votre destination et les règles du concours. Les conditions de citoyenneté et d’inscription varient.",
+        "Identifiez l’organisme responsable. Vérifiez le concours en cours et si votre établissement doit proposer votre candidature.",
+        "Certaines entrées peuvent être renommées, inactives ou remplacées. Confirmez le montant et la date limite auprès de l’organisme responsable."
+      ]
+    },
+    "business-supports": {
+      "type": "directory",
+      "en": [
+        "Innovation, Science and Economic Development Canada lists federal business support tools and programs. It covers financing, grants, advisory support, and help starting or expanding a business.",
+        "Choose a route that fits your business stage, location, sector and intended use. Not every result is a grant: loans, tax measures and advice may also appear.",
+        "Write down the project cost, what it will pay for, and your intended start date. Compare the program rules, then apply directly with the administering organization.",
+        "There is no single amount or deadline for the directory. Verify the funding type, project-start rules, cost-sharing and whether applications are open."
+      ],
+      "fr": [
+        "Innovation, Sciences et Développement économique Canada répertorie des outils et programmes fédéraux de soutien aux entreprises : financement, subventions, conseils et aide au démarrage ou à l’expansion.",
+        "Cherchez selon le stade, la région, le secteur et le projet de votre entreprise. Les résultats peuvent aussi comprendre des prêts, des mesures fiscales et des conseils.",
+        "Notez le coût du projet, les dépenses prévues et la date de début envisagée. Comparez les règles, puis adressez-vous à l’organisme responsable.",
+        "Le répertoire n’a pas de montant ni d’échéance unique. Vérifiez le type de soutien, la date admissible de début des travaux, le partage des coûts et l’état du concours."
+      ]
+    },
+    "edmonton-support": {
+      "type": "directory",
+      "en": [
+        "The City of Edmonton lists local support for businesses and commercial properties. Examples include programs for Business Improvement Areas, neighbourhood commercial properties, and brownfield redevelopment.",
+        "Program boundaries differ. Check your property’s address and project type against the specific City program. Some options are financing rather than grants.",
+        "Identify a City program that covers the project, then check required approvals and whether work must wait until approval. The City also links to a separate funding finder operated with a partner.",
+        "This is a directory, not one application. Check the individual program’s funding cap, cost-sharing and current intake before committing money."
+      ],
+      "fr": [
+        "La Ville d’Edmonton répertorie des aides aux entreprises et aux immeubles commerciaux. Certains programmes visent les zones d’amélioration commerciale, les propriétés commerciales de quartier ou les terrains contaminés à réaménager.",
+        "Le territoire et les projets admissibles varient. Vérifiez l’adresse du bien et la nature du projet. Certaines options sont des formes de financement plutôt que des subventions.",
+        "Identifiez un programme municipal, puis vérifiez les approbations exigées et si vous devez attendre avant de commencer. La Ville propose aussi un outil de recherche exploité avec un partenaire.",
+        "Il s’agit d’un répertoire, pas d’une demande unique. Confirmez le plafond, le partage des coûts et les dates du concours avant d’engager des dépenses."
+      ]
+    },
+    "nwt-aid": {
+      "type": "reference",
+      "en": [
+        "Northwest Territories Student Financial Assistance helps eligible territorial residents with post-secondary study costs. The older departmental guide describes grants, repayable or forgivable loans, and disability-related support.",
+        "Residency, your institution and your program matter. The territorial office can confirm the current requirements and which study loads or costs it covers.",
+        "Use the Government of the Northwest Territories’ current service and forms. Check which application applies to your study period and how to send it.",
+        "The older departmental site says it is no longer updated. This app does not repeat its amounts or deadlines as current; confirm them on the territory’s current site."
+      ],
+      "fr": [
+        "L’aide financière des Territoires du Nord-Ouest aide les résidents admissibles à payer leurs études postsecondaires. L’ancien guide décrit des bourses, des prêts remboursables ou susceptibles d’être annulés et une aide liée au handicap.",
+        "La résidence, l’établissement et le programme comptent. Le bureau territorial peut confirmer les règles actuelles et les études ou dépenses couvertes.",
+        "Utilisez le service et les formulaires actuels du gouvernement territorial. Confirmez la demande qui correspond à votre période d’études et la façon de la transmettre.",
+        "L’ancien site du ministère n’est plus mis à jour. L’application ne présente pas ses montants ni ses dates comme actuels. Confirmez-les sur le site actuel du territoire."
+      ]
+    }
+  }
+}
