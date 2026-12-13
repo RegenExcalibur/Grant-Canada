@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "alberta-aid",
+      "scope": "provincial",
+      "category": "education",
+      "label": {
+        "en": "Alberta student aid — funding guide",
+        "fr": "Aide financière aux études en Alberta — guide"
+      },
+      "source": {
+        "default": "https://studentaid.alberta.ca/student-aid-funding-guide/loans-and-grants-funding-guide/"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-12",
+      "publisher": "Alberta Student Aid",
+      "status": "research"
+    },
+    {
+      "id": "alberta-scholarships",
+      "scope": "provincial",
+      "category": "education",
+      "label": {
+        "en": "Alberta scholarships and awards",
+        "fr": "Bourses et prix de l’Alberta"
+      },
+      "source": {
+        "default": "https://studentaid.alberta.ca/scholarships/"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-12",
+      "publisher": "Alberta Student Aid",
+      "status": "research"
+    },
+    {
+      "id": "business-supports",
+      "scope": "federal",
+      "category": "business",
+      "label": {
+        "en": "Federal business support directory",
+        "fr": "Répertoire fédéral de soutien aux entreprises"
+      },
+      "source": {
+        "default": "https://ised-isde.canada.ca/site/ised/en/supports-for-business"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-12",
+      "publisher": "Canada / Canada.ca",
+      "status": "research"
+    },
+    {
+      "id": "edmonton-support",
+      "scope": "municipal",
+      "category": "business",
+      "label": {
+        "en": "Edmonton business funding directory",
+        "fr": "Répertoire du financement des entreprises à Edmonton"
+      },
+      "source": {
+        "default": "https://www.edmonton.ca/business_economy/business_resources/small-business-funding-initiatives-programs"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-13",
+      "publisher": "City of Edmonton",
+      "status": "research"
+    },
+    {
+      "id": "federal",
+      "scope": "federal",
+      "category": "education",
+      "label": {
+        "en": "Canada Student Grant — research reference",
+        "fr": "Bourse canadienne — référence de recherche"
+      },
+      "source": {
+        "default": "https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/full-time.html",
+        "fr": "https://www.canada.ca/fr/services/prestations/education/aide-etudiants/bourses-prets/temps-plein.html"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-12",
+      "publisher": "Canada / Canada.ca",
+      "status": "research"
+    },
+    {
+      "id": "federal-scholarships",
+      "scope": "federal",
+      "category": "education",
+      "label": {
+        "en": "Federal scholarship directory",
+        "fr": "Répertoire fédéral des bourses"
+      },
+      "source": {
+        "default": "https://www.canada.ca/en/services/benefits/education/student-aid/scholarships.html"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-12",
+      "publisher": "Canada / Canada.ca",
+      "status": "research"
+    },
+    {
+      "id": "nwt-aid",
+      "scope": "territorial",
+      "category": "education",
+      "label": {
+        "en": "Northwest Territories student aid",
+        "fr": "Aide aux études dans les Territoires du Nord-Ouest"
+      },
+      "source": {
+        "default": "https://www.ece.gov.nt.ca/en/services/student-financial-assistance"
+      },
+      "sourceLocale": "en",
+      "reviewedOn": "2026-12-13",
+      "publisher": "Northwest Territories",
+      "status": "research"
+    }
+  ]
+}

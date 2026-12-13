@@ -1,6 +1,6 @@
 # Canonical roadmap — REX-CIVITAS-Ω-001
 
-Status at CIVITAS X implementation candidate, 2026-12-12 (local date). No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
+Status at CIVITAS XI mobile discovery candidate, 2026-12-13. No phase is verified complete; this document is not an execution receipt. PASS requires exact artifact, verification and acceptance; PARTIAL means work exists; HOLD means an external dependency blocks activation; PENDING means not implemented. Append the same 24 rows to each substantive project output; record evidence, owner and dependency changes. Never infer completion from a plan.
 
 | ID | Phase | Exit gate | State |
 |---|---|---|---|
@@ -29,4 +29,6 @@ Status at CIVITAS X implementation candidate, 2026-12-12 (local date). No phase 
 | 22 | Production commissioning | All critical gates passed, accountable owner sign-off | HOLD |
 | 23 | Continuous evolution and maintenance | Funded ownership, monitoring, incident and change controls | PENDING |
 
-Next: verify EMPIRICA candidate exact-head CI and bounded historical source probe; review source schema and rights; preserve independent review and main protection gates. No live applicant data. Exit to pilot only with independent review and written agency authorization. Production requires all applicable critical gates and accountable operational ownership.
+CIVITAS XI evidence: 04/05/07/13/19 are still PARTIAL. One native-compatible client now shows seven research pointers in both interface languages, covering example federal, provincial, municipal and territorial sources. Source links and search are local, with no applicant-data integration. 06/17 remain PARTIAL until exact-head checks and independent acceptance; platform bundles are not signed binaries. 08 remains PARTIAL: the December 13 cross-check recovered the three source pages outside CI, not through the qualified build runner. 10 remains laboratory-only; the mobile client does not expose assessments. No government or store authority was acquired.
+
+Next: qualify the seven-source pilot for release and run the native accessibility journey on iOS and Android. Validate source freshness, reporting cadence and rights before each release. Keep identity, submissions, protected correspondence, authorized agency integrations, store publication and production gated. See [CIVITAS XI implementation and continuation protocol](docs/CIVITAS_XI_MOBILE.md).
