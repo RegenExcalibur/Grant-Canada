@@ -120,9 +120,9 @@ def inspect(raw):
     if digest!=EXPECTED:
         # New content identity is logged by acquisition, but cannot enter this pinned analysis.
         raise ValueError("source version changed; review required")
-    return inspect_structure(raw)
+    return inspect_structure(raw, normalize_candidates=True)
 
-def inspect_structure(raw):
+def inspect_structure(raw, normalize_candidates=False):
     inspect_workbook(raw)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         names=z.namelist()
@@ -154,7 +154,13 @@ def inspect_structure(raw):
             path=rels.get(sheet.get(REL+"id"))
             if not path or path in paths: raise ValueError("missing or duplicate sheet relationship")
             paths.add(path)
-            reports.append({"sheet":sheet.get("name"),**profile(read_rows(z,path,shared))})
+            rows=read_rows(z,path,shared)
+            report={"sheet":sheet.get("name"),**profile(rows)}
+            if normalize_candidates:
+                from .normalization import normalize
+                _, summary=normalize(sheet.get("name"),rows,EXPECTED)
+                report["normalization"]=summary
+            reports.append(report)
         return {"classification":"historical_schema_candidate","shared_string_count":len(shared),
                 "sheets":reports,"publication":"HOLD","formula_execution":False,
                 "note":"First nonempty row is a header candidate; counts are structural, not validated programme totals."}
