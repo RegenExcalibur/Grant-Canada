@@ -40,21 +40,21 @@ function validateCatalogue(value) {
 }
 
 function normalized(value) {
-  return value.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return value.normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
 function createDiscovery(value = catalog, opener) {
   const records = Object.freeze(validateCatalogue(value).map(r => Object.freeze({
     ...r, source: Object.freeze({...r.source}), label: Object.freeze({...r.label}),
   })));
-  function find({language = 'en', category = 'all', scope = 'all', query = ''} = {}) {
+  function find({language = 'en', category = 'all', scope = 'all', query = '', localizedLabels = {}} = {}) {
     if (!['en', 'fr'].includes(language) || !['all', ...categories].includes(category) ||
       !['all', ...scopes].includes(scope) || typeof query !== 'string') return [];
     const terms = normalized(query.slice(0, 100)).split(' ').filter(Boolean);
     return records.filter(r => (category === 'all' || r.category === category) &&
       (scope === 'all' || r.scope === scope) &&
-      terms.every(term => normalized(r.label[language] + ' ' + r.publisher).includes(term)));
+      terms.every(term => normalized((typeof localizedLabels?.[r.id] === 'string' ? localizedLabels[r.id] + ' ' : '') + r.label[language] + ' ' + r.publisher).includes(term)));
   }
   function source(id, language) {
     const record = records.find(r => r.id === id);

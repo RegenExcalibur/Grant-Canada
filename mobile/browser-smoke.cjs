@@ -59,7 +59,35 @@ async function run() {
     await p.setViewportSize({width:320,height:800});
     await checkWidth();
     assert.deepEqual(forbidden,[]);
+    await p.getByRole('button',{name:/Langues et variantes/}).click();
+    await p.getByRole('button',{name:'العربية (الفصحى)',exact:true}).click();
+    await p.getByRole('heading',{name:'ابدأ بالبحث عن فرص التمويل'}).waitFor();
+    assert.equal(await p.locator('html').getAttribute('lang'),'ar');
+    assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
+    await p.getByRole('textbox',{name:'ابحث عن مصادر التمويل'}).fill('إدمونتون');
+    await p.getByRole('heading',{name:'دليل تمويل الأعمال في إدمونتون'}).waitFor();
+    await checkWidth();
+    if(process.env.RTL_SCREENSHOT) await p.screenshot({path:process.env.RTL_SCREENSHOT});
+    await p.getByRole('button',{name:/اللغات وتنويعاتها/}).click();
+    await p.getByRole('button',{name:'繁體中文',exact:true}).click();
+    await p.getByRole('heading',{name:'尋找資助，從這裡開始'}).waitFor();
+    assert.equal(await p.locator('html').getAttribute('lang'),'zh-Hant');
+    assert.equal(await p.locator('html').getAttribute('dir'),'ltr');
+    await p.getByRole('textbox',{name:'搜尋資助資訊'}).fill('愛民頓');
+    await p.getByRole('heading',{name:'愛民頓企業資助目錄'}).waitFor();
+    assert.deepEqual(forbidden,[]);
+    let handoff='';
+    await p.context().route('https://translate.google.com/**',async route=>{
+      handoff=route.request().url();
+      await route.fulfill({status:200,contentType:'text/html',body:'<title>Intercepted for smoke test</title>'});
+    });
+    await p.getByRole('button',{name:/語言及變體/}).click();
+    const tab = p.context().waitForEvent('page');
+    await p.getByRole('link',{name:'Google Translate',exact:true}).click();
+    await (await tab).waitForLoadState();
+    assert.equal(handoff,'https://translate.google.com/');
     assert.deepEqual(errors,[]);
+    console.log('PASS: Arabic RTL, Traditional Chinese LTR, localized search, Google Translate handoff with no parameters (intercepted offline).');
     console.log('PASS: English/French render, intersected filters, locale fallback, no-results reset, keyboard activation, no overflow at 320/390 px, no external requests before link activation.');
   } finally {if(browser) await browser.close();await new Promise(r=>server.close(r));}
 }
