@@ -7,45 +7,12 @@ const {createDiscovery, scopes, categories} = require('./discovery.cjs');
 // No service, telemetry, applicant profile or government API is reachable from this screen.
 export const discovery = createDiscovery(undefined, url => Linking.openURL(url));
 
-const copy = {
-  en: {
-    lang: 'Français', switch: 'Switch to French', mark: 'CIVITAS FUNDING', pilot: 'RESEARCH PREVIEW',
-    title: 'Find a starting point for funding',
-    intro: 'Explore government sources for student aid, scholarships and business support.',
-    notice: 'Independent project by RegenExcalibur. No government affiliation or endorsement.',
-    search: 'Search funding sources', example: 'Try “scholarships” or “Edmonton”',
-    privacy: 'Search stays on this screen. No account or personal information needed.',
-    audience: 'What are you looking for?', jurisdiction: 'Level of government', all: 'All',
-    education: 'Students', business: 'Businesses', federal: 'Federal', provincial: 'Provincial',
-    municipal: 'Municipal', territorial: 'Territorial', results: 'Sources',
-    empty: 'No matching sources. Try a shorter search or clear the filters.',
-    reset: 'Clear filters', tag: 'OFFICIAL SOURCE LINK',
-    limitations: 'This preview does not verify which opportunities are open or decide whether you qualify.',
-    external: 'Open official source', enOnly: 'Linked source in English', reviewed: 'Link last checked',
-    failed: 'Couldn’t open the source. Try again when you’re online.', footer: 'Built by RegenExcalibur  ·  Justice Gray Maciocha (1JGM)',
-  },
-  fr: {
-    lang: 'English', switch: 'Passer à l’anglais', mark: 'FINANCEMENT CIVITAS', pilot: 'APERÇU DE RECHERCHE',
-    title: 'Trouvez par où commencer',
-    intro: 'Explorez des sources gouvernementales sur l’aide aux études, les bourses et le soutien aux entreprises.',
-    notice: 'Projet indépendant de RegenExcalibur. Sans affiliation ni approbation gouvernementale.',
-    search: 'Rechercher des sources de financement', example: 'Essayez « bourses » ou « Edmonton »',
-    privacy: 'La recherche reste sur cet écran. Aucun compte ni renseignement personnel requis.',
-    audience: 'Que cherchez-vous?', jurisdiction: 'Ordre de gouvernement', all: 'Tout',
-    education: 'Études', business: 'Entreprises', federal: 'Fédéral', provincial: 'Provincial',
-    municipal: 'Municipal', territorial: 'Territorial', results: 'Sources',
-    empty: 'Aucune source correspondante. Essayez une recherche plus courte ou effacez les filtres.',
-    reset: 'Effacer les filtres', tag: 'LIEN VERS UNE SOURCE OFFICIELLE',
-    limitations: 'Cet aperçu ne vérifie pas si les possibilités sont ouvertes et ne détermine pas votre admissibilité.',
-    external: 'Ouvrir la source officielle', enOnly: 'Source liée en anglais', reviewed: 'Lien vérifié le',
-    failed: 'Impossible d’ouvrir la source. Réessayez lorsque vous serez en ligne.', footer: 'Conçu par RegenExcalibur  ·  Justice Gray Maciocha (1JGM)',
-  },
-};
+const {localeDefinitions, resolveLocale, googleTranslateUrl} = require('./locales.cjs');
 
-function Choice({label, selected, change}) {
+function Choice({label, selected, change, languageTag}) {
   return <Pressable accessibilityRole="button" accessibilityState={{selected}} onPress={change}
     style={({focused, pressed}) => [s.choice, selected && s.selected, pressed && s.pressed, focused && s.focus]}>
-    <Text style={[s.choiceText, selected && s.selectedText]}>{label}</Text>
+    <Text accessibilityLanguage={languageTag} style={[s.choiceText, selected && s.selectedText]}>{label}</Text>
   </Pressable>;
 }
 
@@ -55,33 +22,59 @@ function FundingScreen({service = discovery}) {
   const [category, setCategory] = useState('all');
   const [scope, setScope] = useState('all');
   const [failure, setFailure] = useState('');
-  const t = copy[language];
+  const [showLanguages, setShowLanguages] = useState(false);
+  const locale = resolveLocale(language);
+  const t = locale.copy;
+  const rtl = locale.direction === 'rtl';
   useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = language;
-  }, [language]);
-  const rows = service.find({language, query, category, scope});
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.lang = locale.htmlLanguage;
+      document.documentElement.dir = locale.direction;
+    }
+  }, [locale]);
+  const rows = service.find({language:locale.sourceLanguage, query, category, scope, localizedLabels:locale.labels});
   const reset = () => {setQuery(''); setCategory('all'); setScope('all'); setFailure('');};
   return <SafeAreaView style={s.safe}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
-      <View style={s.container} accessibilityLanguage={language === 'en' ? 'en-CA' : 'fr-CA'}>
+      <View style={s.container} accessibilityLanguage={locale.languageTag}>
         <View style={s.top}>
           <View style={s.brand}><View style={s.dot} /><Text style={s.wordmark}>{t.mark}</Text></View>
           <Pressable accessibilityRole="button" accessibilityLabel={t.switch}
-            onPress={() => {setLanguage(language === 'en' ? 'fr' : 'en'); setFailure('');}}
+            onPress={() => {setLanguage(language === 'en' ? 'fr' : 'en'); setFailure(''); setShowLanguages(false);}}
             style={({focused}) => [s.language, focused && s.focus]}>
             <Text style={s.languageText}>{t.lang}</Text>
           </Pressable>
         </View>
+        <Pressable accessibilityRole="button" accessibilityState={{expanded:showLanguages}}
+          onPress={() => setShowLanguages(!showLanguages)}
+          style={({focused}) => [s.language, s.reset, focused && s.focus]}>
+          <Text style={s.languageText}>{t.languageMenu} · {locale.name}</Text>
+        </Pressable>
+        {showLanguages && <View style={s.languagePanel}>
+          <Text accessibilityRole="header" style={s.label}>{t.languageMenu}</Text>
+          <View style={s.options}>{localeDefinitions.map(option =>
+            <Choice key={option.id} label={option.name} languageTag={option.languageTag} selected={language === option.id}
+              change={() => {setLanguage(option.id); setFailure(''); setShowLanguages(false);}}/>
+          )}</View>
+          <Text style={s.hint}>{t.googleTip}</Text>
+          <Pressable accessibilityRole="link" accessibilityLabel="Google Translate"
+            onPress={async () => {try {await Linking.openURL(googleTranslateUrl());} catch {setFailure('translation');}}}
+            style={({focused}) => [s.language, s.reset, focused && s.focus]}>
+            <Text style={s.languageText}>Google Translate ↗</Text>
+          </Pressable>
+          {failure === 'translation' && <Text accessibilityRole="alert" style={s.hint}>{t.failed}</Text>}
+        </View>}
         <View style={s.hero}>
           <Text style={s.kicker}>{t.pilot}</Text>
           <Text accessibilityRole="header" style={s.title}>{t.title}</Text>
           <Text style={s.heroBody}>{t.intro}</Text>
           <Text style={s.heroNotice}>{t.notice}</Text>
+          {locale.preview && <Text style={s.heroNotice}>{t.translationNotice}</Text>}
         </View>
         <View style={s.controls}>
           <Text style={s.label}>{t.search}</Text>
           <TextInput accessibilityLabel={t.search} value={query} onChangeText={setQuery} maxLength={100}
-            autoCorrect={false} autoComplete="off" placeholder={t.example} placeholderTextColor="#46586a" style={s.input}/>
+            autoCorrect={false} autoComplete="off" placeholder={t.example} placeholderTextColor="#46586a" style={[s.input, rtl && s.rtlInput]}/>
           <Text style={s.hint}>{t.privacy}</Text>
           <Text accessibilityRole="header" style={s.label}>{t.audience}</Text>
           <View style={s.options}>{['all', ...categories].map(key =>
@@ -101,14 +94,15 @@ function FundingScreen({service = discovery}) {
           <Text style={s.hint}>{t.limitations}</Text>
           {!rows.length && <Text accessibilityLiveRegion="polite" style={s.empty}>{t.empty}</Text>}
           {rows.map(record => {
-            const source = service.source(record.id, language);
+            const source = service.source(record.id, locale.sourceLanguage);
+            const title = locale.labels[record.id] ?? record.label[locale.sourceLanguage];
             return <View key={record.id} style={s.card}>
               <Text style={s.cardLabel}>{t.tag}  ·  {t[record.scope]}</Text>
-              <Text accessibilityRole="header" style={s.cardTitle}>{record.label[language]}</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text>
               <Text style={s.hint}>{record.publisher}  ·  {t.reviewed} {record.reviewedOn}</Text>
-              {language === 'fr' && source?.language === 'en' && <Text style={s.hint}>{t.enOnly}</Text>}
-              <Pressable accessibilityRole="link" accessibilityLabel={t.external + ' : ' + record.label[language]}
-                onPress={async () => {setFailure(''); if (!await service.open(record.id, language)) setFailure(record.id);}}
+              {language !== 'en' && source?.language === 'en' && <Text style={s.hint}>{t.enOnly}</Text>}
+              <Pressable accessibilityRole="link" accessibilityLabel={t.external + ' : ' + title}
+                onPress={async () => {setFailure(''); if (!await service.open(record.id, locale.sourceLanguage)) setFailure(record.id);}}
                 style={({focused}) => [s.language, s.reset, focused && s.focus]}>
                 <Text style={s.languageText}>{t.external} ↗</Text>
               </Pressable>
@@ -152,6 +146,8 @@ const s = StyleSheet.create({
   selected:{backgroundColor:action,borderColor:action},selectedText:{color:'#fff'},
   pressed:{opacity:.85},focus:{borderColor:'#8a2c52',borderWidth:3},
   reset:{paddingHorizontal:0},
+  languagePanel:{backgroundColor:'#ffffff',borderRadius:10,padding:12,gap:8,marginBottom:12},
+  rtlInput:{textAlign:'right',writingDirection:'rtl'},
   results:{gap:10},resultTitle:{fontSize:24,fontWeight:'800',color:ink},
   card:{padding:16,backgroundColor:'#fff',borderRadius:12,borderWidth:1,borderColor:'#b4c2d0',gap:5},
   cardLabel:{fontSize:12,color:'#54314d',fontWeight:'800'},
