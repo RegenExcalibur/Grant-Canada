@@ -66,7 +66,10 @@ class Demo:
         try:
             if environ.get("REQUEST_METHOD")!="GET" or environ.get("PATH_INFO")!="/" or len(environ.get("QUERY_STRING",""))>256:
                 raise ValueError("invalid request")
-            params=parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True,max_num_fields=6,strict_parsing=True) if environ.get("QUERY_STRING") else {}
+            params=parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True,max_num_fields=7,strict_parsing=True) if environ.get("QUERY_STRING") else {}
+            # Ignore only the known, exact nonessential link metadata; no wildcard bypass.
+            if params.get("utm_source")==["chatgpt.com"]:
+                del params["utm_source"]
             allowed={"lang":("en","fr"),"category":("all","education","business"),"q":("all","education","business"),"jurisdiction":("all","federal","alberta","unknown"),"programme":("study","business"),"scenario":tuple(SCENARIOS)}
             if any(k not in allowed or len(v)!=1 or v[0] not in allowed[k] for k,v in params.items()): raise ValueError("invalid request")
             lang=params.get("lang",["en"])[0];category=params.get("category",["all"])[0];query=params.get("q",["all"])[0]
@@ -74,24 +77,28 @@ class Demo:
             if (programme is None)!=(scenario is None): raise ValueError("incomplete scenario")
             body=self.page(lang,category,query,programme,scenario,params.get("jurisdiction",["all"])[0])
         except ValueError:
-            status="400 Bad Request";body="<!doctype html><html lang='en'><meta charset='utf-8'><title>Invalid request</title><p>Invalid request. No personal information accepted.</p></html>"
+            status="400 Bad Request";body=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invalid request | CIVITAS</title><style>{CSS}</style></head><body><main id="main"><h1>Invalid request</h1><p>No personal information accepted.</p><p><a href="/">Return to funding discovery</a></p><section lang="fr"><h2>Requête invalide</h2><p>Aucun renseignement personnel accepté.</p><p><a href="/?lang=fr">Retour à la recherche de financement</a></p></section></main></body></html>'
         data=body.encode()
         start_response(status,[("Content-Type","text/html; charset=utf-8"),("Content-Length",str(len(data))),("Cache-Control","no-store"),("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff")])
         return [data]
     def page(self,lang,category,query,programme,scenario,jurisdiction='all'):
         t=TEXT[lang];other="fr" if lang=="en" else "en"
         cats=[(x,t[x]) for x in ("all","education","business")]
+        navigation={"lang":other,"category":category,"q":query,"jurisdiction":jurisdiction}
+        if programme is not None:
+            navigation.update(programme=programme,scenario=scenario)
+        filter_fields="".join(f'<input type="hidden" name="{k}" value="{esc(v)}">' for k,v in (("category",category),("q",query),("jurisdiction",jurisdiction)))
         cards=[]
         for r in search(INDEX,lang,category,query,jurisdiction):
             c={"id":r.id,"category":r.category,"kind":r.kind,"en":r.en,"fr":r.fr}
             tag=t[c["kind"]] if c["kind"]!="research" else t["research_tag"]
-            extra='<p>'+esc(t["fixture"])+'</p>' if c["kind"]=="synthetic" else '<p>'+esc(t["verified"])+'</p><p>'+esc(t["date"] if c["kind"]=="historical" else t["research"])+'</p><a rel="noreferrer" href="'+esc(r.url)+'">'+esc(t["source"])+'</a>'
+            extra='<p>'+esc(t["fixture"])+'</p>' if c["kind"]=="synthetic" else '<p>'+esc(t["verified"])+'</p><p>'+esc(t["date"] if c["kind"]=="historical" else t["research"])+'</p><a rel="noreferrer" href="'+esc(r.url)+'">'+esc(t["source"]+": "+c[lang])+'</a>'
             if r.kind!="synthetic":
                 extra+='<details><summary>'+esc(t["details"])+'</summary><p>'+esc(t["not_bytes"])+'</p><p>'+esc(t["source_language"])+'</p>'
                 if r.source_reviewed_on: extra+='<p>'+esc(t["reviewed"])+': '+esc(r.source_reviewed_on)+'</p>'
                 extra+='</details>'
             if c["kind"]=="synthetic":
-                extra+=f'<form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><input type="hidden" name="programme" value="{c["id"]}"><label for="scenario-{c["id"]}">{esc(t["scenario"])}</label><select id="scenario-{c["id"]}" name="scenario">{options([(k,t[k]) for k in SCENARIOS],"unknown")}</select><button type="submit">{esc(t["assess"])}</button></form>'
+                extra+=f'<form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><input type="hidden" name="programme" value="{c["id"]}">{filter_fields}<label for="scenario-{c["id"]}">{esc(t["scenario"])}</label><select id="scenario-{c["id"]}" name="scenario">{options([(k,t[k]) for k in SCENARIOS],scenario if programme==c["id"] else "unknown")}</select><button type="submit">{esc(t["assess"])}</button></form>'
             cards.append('<article data-discovery><p class="tag">'+esc(tag)+'</p><h2>'+esc(c[lang])+'</h2><small>'+esc(t[c["category"]])+'</small>'+extra+'</article>')
         result=""
         if programme:
@@ -103,7 +110,7 @@ class Demo:
                 documents=", ".join(t[{"synthetic_enrolment":"enrol","synthetic_income":"income"}[d]] for d in item["documents"])
                 items.append('<li>'+esc(t["field"] if programme=="study" else t["business_type"])+': '+esc(t[state])+' — '+esc(t["docs"])+': '+esc(documents)+'</li>')
             result='<section class="result" aria-labelledby="result-title"><h2 id="result-title">'+esc(t["result"])+'</h2><p><strong>'+esc(t[status])+'</strong></p><ul>'+"".join(items)+'</ul><p>'+esc(t["step"])+'</p></section>'
-        return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(t["title"])} | CIVITAS</title><style>{CSS}</style><script src="/search.js" defer></script></head><body><a class="skip" href="#main">{esc(t["skip"])}</a><header><strong>CIVITAS Canada</strong><a lang="{other}" href="{esc(link(lang=other))}">{esc(t["lang"])}</a></header><main id="main"><h1>{esc(t["title"])}</h1><p class="notice">{esc(t["notice"])}</p><p>{esc(t["no_current"])}</p><form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><label for="category">{esc(t["category"])}</label><select id="category" name="category">{options(cats,category)}</select><label for="q">{esc(t["search"])}</label><select id="q" name="q">{options(cats,query)}</select><label for="jurisdiction">{esc(t["jurisdiction"])}</label><select id="jurisdiction" name="jurisdiction">{options([("all",t["all"]),("federal",t["federal"]),("alberta",t["alberta"]),("unknown",t["unknown_scope"])],jurisdiction)}</select><button type="submit">{esc(t["filter"])}</button></form><label for="local-search">{esc(t["local_search"])}</label><input id="local-search" type="search" maxlength="100" autocomplete="off"><p aria-live="polite">{esc(t["count"])}: <span id="local-count">{len(cards)}</span></p>{result}<div class="grid">{"".join(cards) or esc(t["none"])}</div></main><footer>RegenExcalibur · Apache-2.0 · CIVITAS laboratory</footer></body></html>'
+        return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(t["title"])} | CIVITAS</title><style>{CSS}</style><script src="/search.js" defer></script></head><body><a class="skip" href="#main">{esc(t["skip"])}</a><header><strong>CIVITAS Canada</strong><a lang="{other}" href="{esc(link(**navigation))}">{esc(t["lang"])}</a></header><main id="main"><h1>{esc(t["title"])}</h1><p class="notice">{esc(t["notice"])}</p><p>{esc(t["no_current"])}</p><form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><label for="category">{esc(t["category"])}</label><select id="category" name="category">{options(cats,category)}</select><label for="q">{esc(t["search"])}</label><select id="q" name="q">{options(cats,query)}</select><label for="jurisdiction">{esc(t["jurisdiction"])}</label><select id="jurisdiction" name="jurisdiction">{options([("all",t["all"]),("federal",t["federal"]),("alberta",t["alberta"]),("unknown",t["unknown_scope"])],jurisdiction)}</select><button type="submit">{esc(t["filter"])}</button></form><label for="local-search">{esc(t["local_search"])}</label><input id="local-search" type="search" maxlength="100" autocomplete="off"><p aria-live="polite">{esc(t["count"])}: <span id="local-count">{len(cards)}</span></p>{result}<div class="grid">{"".join(cards) or esc(t["none"])}</div></main><footer>RegenExcalibur · Apache-2.0 · CIVITAS laboratory</footer></body></html>'
 class Quiet(WSGIRequestHandler):
     def log_message(self,*args): pass
 if __name__=="__main__":
