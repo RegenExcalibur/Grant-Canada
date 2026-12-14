@@ -59,3 +59,14 @@ jobs:
           persist-credentials: false
       - name: Render actual loopback application in installed browser
         run: python3 -m scripts.browser_smoke
+
+  applicant_journey_audit:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Real browser journey audit, no external submission
+        run: node scripts/applicant_journey_audit.mjs
