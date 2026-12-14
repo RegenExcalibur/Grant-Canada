@@ -40,5 +40,22 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Bounded public student grant research receipt
+      - name: Preserve explicit current-source HOLD on pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "HOLD: repeated Canada.ca response-start timeout; no new probe authorized on PR"
+          exit 1
+      - name: Bounded public student grant research receipt (explicit manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
         run: python3 -m civitas.transport
+
+  browser_smoke:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Render actual loopback application in installed browser
+        run: python3 -m scripts.browser_smoke
