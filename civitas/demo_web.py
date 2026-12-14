@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 from .custody import Custody, ZERO
+from .catalogue import index, search
 from .signed_package import key_id, fingerprint, message
 from .rules import compile_rule
 
@@ -19,8 +20,11 @@ CARDS=(
 {"id":"history","category":"business","kind":"historical","en":"Business Benefits Finder — July 2025 snapshot","fr":"Outil de recherche d’aide aux entreprises — juillet 2025"},
 {"id":"federal","category":"education","kind":"research","en":"Canada Student Grant — research reference","fr":"Bourse canadienne — référence de recherche"})
 LINKS={"history":"https://open.canada.ca/data/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1","federal":"https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/full-time.html"}
+TEXT["en"].update({"jurisdiction":"Jurisdiction","federal":"Federal","alberta":"Alberta","unknown_scope":"Unspecified","local_search":"Search visible cards (stays in browser; no personal details)","count":"Matching cards","details":"Source details","reviewed":"Link researched on","not_bytes":"Current programme bytes and rules not verified","source_language":"Source may be in English","research_tag":"Official research reference — not a verified opportunity"})
+TEXT["fr"].update({"jurisdiction":"Administration","federal":"Fédérale","alberta":"Alberta","unknown_scope":"Non précisée","local_search":"Rechercher dans les fiches (dans le navigateur; aucun renseignement personnel)","count":"Fiches correspondantes","details":"Détails de la source","reviewed":"Lien recherché le","not_bytes":"Données actuelles et règles non vérifiées","source_language":"Source possiblement en anglais","research_tag":"Référence officielle — possibilité non vérifiée"})
+INDEX=index(CARDS,LINKS)
 SCENARIOS={"unknown":{},"yes":{"full_time":True,"business_type":"synthetic_small"},"no":{"full_time":False,"business_type":"synthetic_other"}}
-CSS="body{margin:0;background:#f4f7f8;color:#142d37;font:1rem/1.6 system-ui,sans-serif}header,main,footer{max-width:65rem;margin:auto;padding:1rem}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}a{color:#07516b}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #b45309;outline-offset:3px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12}h2{line-height:1.3}.notice{border-left:5px solid #93620b;background:#fff7e4;padding:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}article,section.result,form{background:white;border:1px solid #b7c9cf;border-radius:12px;padding:1.2rem;margin:1rem 0}label{display:block;font-weight:600}select,button{font:inherit;padding:.6rem;margin:.25rem 0;max-width:100%}button{background:#07516b;color:white;border:0;border-radius:6px}.tag{font-weight:600;color:#694500}.skip{display:inline-block;padding:.5rem}small{display:block}footer{font-size:.9rem}"
+CSS="body{margin:0;background:#f4f7f8;color:#142d37;font:1rem/1.6 system-ui,sans-serif}header,main,footer{max-width:65rem;margin:auto;padding:1rem}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}a{color:#07516b}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #b45309;outline-offset:3px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12}h2{line-height:1.3}.notice{border-left:5px solid #93620b;background:#fff7e4;padding:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}[hidden]{display:none!important}input:focus-visible{outline:3px solid #b45309;outline-offset:3px}article,section.result,form{background:white;border:1px solid #b7c9cf;border-radius:12px;padding:1.2rem;margin:1rem 0}label{display:block;font-weight:600}select,button{font:inherit;padding:.6rem;margin:.25rem 0;max-width:100%}button{background:#07516b;color:white;border:0;border-radius:6px}.tag{font-weight:600;color:#694500}.skip{display:inline-block;padding:.5rem}small{display:block}footer{font-size:.9rem}"
 def esc(s): return html.escape(str(s),quote=True)
 def link(**params): return "/?"+urlencode(params)
 def options(pairs,selected):
@@ -56,31 +60,39 @@ class Demo:
         return self.ledger.assess(self.anchor,self.packages[name],SCENARIOS[scenario],"2026-06-01")
     def __call__(self,environ,start_response):
         status="200 OK"; lang="en"
+        if environ.get("REQUEST_METHOD")=="GET" and environ.get("PATH_INFO")=="/search.js" and not environ.get("QUERY_STRING"):
+            data=Path(__file__).with_name("local_search.js").read_bytes()
+            start_response("200 OK",[("Content-Type","application/javascript; charset=utf-8"),("Content-Length",str(len(data))),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff")]);return [data]
         try:
             if environ.get("REQUEST_METHOD")!="GET" or environ.get("PATH_INFO")!="/" or len(environ.get("QUERY_STRING",""))>256:
                 raise ValueError("invalid request")
-            params=parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True,max_num_fields=5,strict_parsing=True) if environ.get("QUERY_STRING") else {}
-            allowed={"lang":("en","fr"),"category":("all","education","business"),"q":("all","education","business"),"programme":("study","business"),"scenario":tuple(SCENARIOS)}
+            params=parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True,max_num_fields=6,strict_parsing=True) if environ.get("QUERY_STRING") else {}
+            allowed={"lang":("en","fr"),"category":("all","education","business"),"q":("all","education","business"),"jurisdiction":("all","federal","alberta","unknown"),"programme":("study","business"),"scenario":tuple(SCENARIOS)}
             if any(k not in allowed or len(v)!=1 or v[0] not in allowed[k] for k,v in params.items()): raise ValueError("invalid request")
             lang=params.get("lang",["en"])[0];category=params.get("category",["all"])[0];query=params.get("q",["all"])[0]
             programme=params.get("programme",[None])[0];scenario=params.get("scenario",[None])[0]
             if (programme is None)!=(scenario is None): raise ValueError("incomplete scenario")
-            body=self.page(lang,category,query,programme,scenario)
+            body=self.page(lang,category,query,programme,scenario,params.get("jurisdiction",["all"])[0])
         except ValueError:
             status="400 Bad Request";body="<!doctype html><html lang='en'><meta charset='utf-8'><title>Invalid request</title><p>Invalid request. No personal information accepted.</p></html>"
         data=body.encode()
-        start_response(status,[("Content-Type","text/html; charset=utf-8"),("Content-Length",str(len(data))),("Cache-Control","no-store"),("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff")])
+        start_response(status,[("Content-Type","text/html; charset=utf-8"),("Content-Length",str(len(data))),("Cache-Control","no-store"),("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff")])
         return [data]
-    def page(self,lang,category,query,programme,scenario):
+    def page(self,lang,category,query,programme,scenario,jurisdiction='all'):
         t=TEXT[lang];other="fr" if lang=="en" else "en"
         cats=[(x,t[x]) for x in ("all","education","business")]
         cards=[]
-        for c in catalogue(lang,category,query):
-            tag=t[c["kind"]] if c["kind"]!="research" else t["research"]
-            extra='<p>'+esc(t["fixture"])+'</p>' if c["kind"]=="synthetic" else '<p>'+esc(t["verified"])+'</p><p>'+esc(t["date"] if c["kind"]=="historical" else t["research"])+'</p><a rel="noreferrer" href="'+esc(LINKS[c["id"]])+'">'+esc(t["source"])+'</a>'
+        for r in search(INDEX,lang,category,query,jurisdiction):
+            c={"id":r.id,"category":r.category,"kind":r.kind,"en":r.en,"fr":r.fr}
+            tag=t[c["kind"]] if c["kind"]!="research" else t["research_tag"]
+            extra='<p>'+esc(t["fixture"])+'</p>' if c["kind"]=="synthetic" else '<p>'+esc(t["verified"])+'</p><p>'+esc(t["date"] if c["kind"]=="historical" else t["research"])+'</p><a rel="noreferrer" href="'+esc(r.url)+'">'+esc(t["source"])+'</a>'
+            if r.kind!="synthetic":
+                extra+='<details><summary>'+esc(t["details"])+'</summary><p>'+esc(t["not_bytes"])+'</p><p>'+esc(t["source_language"])+'</p>'
+                if r.source_reviewed_on: extra+='<p>'+esc(t["reviewed"])+': '+esc(r.source_reviewed_on)+'</p>'
+                extra+='</details>'
             if c["kind"]=="synthetic":
                 extra+=f'<form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><input type="hidden" name="programme" value="{c["id"]}"><label for="scenario-{c["id"]}">{esc(t["scenario"])}</label><select id="scenario-{c["id"]}" name="scenario">{options([(k,t[k]) for k in SCENARIOS],"unknown")}</select><button type="submit">{esc(t["assess"])}</button></form>'
-            cards.append('<article><p class="tag">'+esc(tag)+'</p><h2>'+esc(c[lang])+'</h2><small>'+esc(t[c["category"]])+'</small>'+extra+'</article>')
+            cards.append('<article data-discovery><p class="tag">'+esc(tag)+'</p><h2>'+esc(c[lang])+'</h2><small>'+esc(t[c["category"]])+'</small>'+extra+'</article>')
         result=""
         if programme:
             v=self.assessment(programme,scenario)
@@ -91,7 +103,7 @@ class Demo:
                 documents=", ".join(t[{"synthetic_enrolment":"enrol","synthetic_income":"income"}[d]] for d in item["documents"])
                 items.append('<li>'+esc(t["field"] if programme=="study" else t["business_type"])+': '+esc(t[state])+' — '+esc(t["docs"])+': '+esc(documents)+'</li>')
             result='<section class="result" aria-labelledby="result-title"><h2 id="result-title">'+esc(t["result"])+'</h2><p><strong>'+esc(t[status])+'</strong></p><ul>'+"".join(items)+'</ul><p>'+esc(t["step"])+'</p></section>'
-        return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(t["title"])} | CIVITAS</title><style>{CSS}</style></head><body><a class="skip" href="#main">{esc(t["skip"])}</a><header><strong>CIVITAS Canada</strong><a lang="{other}" href="{esc(link(lang=other))}">{esc(t["lang"])}</a></header><main id="main"><h1>{esc(t["title"])}</h1><p class="notice">{esc(t["notice"])}</p><p>{esc(t["no_current"])}</p><form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><label for="category">{esc(t["category"])}</label><select id="category" name="category">{options(cats,category)}</select><label for="q">{esc(t["search"])}</label><select id="q" name="q">{options(cats,query)}</select><button type="submit">{esc(t["filter"])}</button></form>{result}<div class="grid">{"".join(cards) or esc(t["none"])}</div></main><footer>RegenExcalibur · Apache-2.0 · CIVITAS laboratory</footer></body></html>'
+        return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(t["title"])} | CIVITAS</title><style>{CSS}</style><script src="/search.js" defer></script></head><body><a class="skip" href="#main">{esc(t["skip"])}</a><header><strong>CIVITAS Canada</strong><a lang="{other}" href="{esc(link(lang=other))}">{esc(t["lang"])}</a></header><main id="main"><h1>{esc(t["title"])}</h1><p class="notice">{esc(t["notice"])}</p><p>{esc(t["no_current"])}</p><form method="get" action="/"><input type="hidden" name="lang" value="{lang}"><label for="category">{esc(t["category"])}</label><select id="category" name="category">{options(cats,category)}</select><label for="q">{esc(t["search"])}</label><select id="q" name="q">{options(cats,query)}</select><label for="jurisdiction">{esc(t["jurisdiction"])}</label><select id="jurisdiction" name="jurisdiction">{options([("all",t["all"]),("federal",t["federal"]),("alberta",t["alberta"]),("unknown",t["unknown_scope"])],jurisdiction)}</select><button type="submit">{esc(t["filter"])}</button></form><label for="local-search">{esc(t["local_search"])}</label><input id="local-search" type="search" maxlength="100" autocomplete="off"><p aria-live="polite">{esc(t["count"])}: <span id="local-count">{len(cards)}</span></p>{result}<div class="grid">{"".join(cards) or esc(t["none"])}</div></main><footer>RegenExcalibur · Apache-2.0 · CIVITAS laboratory</footer></body></html>'
 class Quiet(WSGIRequestHandler):
     def log_message(self,*args): pass
 if __name__=="__main__":
